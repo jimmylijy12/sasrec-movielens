@@ -33,17 +33,34 @@ def split_all(sequences):
         train[user], val[user], test[user] = split_sequence(films)
     return train, val, test
 
+def number_films(ratings):
+    """Return the number of unique films in the ratings DataFrame."""
+    films = sorted(ratings["movie_id"].unique())
+    
+    film_numbers = {}
+    number = 1
+    for film in films:
+        film_numbers[film] = number
+        number += 1
+
+    return film_numbers
+
+def pad(films, length):
+    """Pad a list of films with zeros to a given length."""
+    films = films[-length:]
+    zeros = [0] * (length - len(films))
+    return zeros + films
+
+def make_pair(films, length):
+    """Make a pair of (input, target) from a list of films."""
+    inputs = pad(films[:-1], length)
+    targets = pad(films[1:], length)
+    return inputs, targets
+
 if __name__ == "__main__":
     ratings = load_ratings("data/ml-1m/ratings.dat")
     print(ratings.head(10))
     print(len(ratings))
-    print("Users:", ratings["user_id"].nunique())
-    print("Films:", ratings["movie_id"].nunique())
-    sequences = build_sequences(ratings)
-    print("Number of lists:", len(sequences))
-    print("Person 1:", sequences[1])
-    train, val, test = split_all(sequences)
-    print("Training films in total:", sum(len(films) for films in train.values()))
-    print("People in the test:", len(test))
-    print("Person 1's test film:", test[1])
-    
+    film_numbers = number_films(ratings)
+    print("Films numbered:", len(film_numbers))
+    print("Film 3186 is now number:", film_numbers[3186])
