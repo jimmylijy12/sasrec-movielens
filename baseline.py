@@ -15,8 +15,8 @@ popular = [film for film, count in counts.most_common()]
 
 hits = 0
 points = 0
-for user, film in val.items():
-    seen = set(train[user])
+for user, film in test.items():
+    seen = set(train[user] + [val[user]])
     top10 = []
     for candidate in popular:
         if candidate not in seen:
@@ -29,5 +29,5 @@ for user, film in val.items():
         points += 1 / math.log2(place + 1)
 
 print("Hits:", hits)
-print("HR@10:", hits / len(val))
-print("NDCG@10:", points / len(val))
+print("HR@10:", hits / len(test))
+print("NDCG@10:", points / len(test))
