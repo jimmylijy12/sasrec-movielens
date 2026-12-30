@@ -46,7 +46,7 @@ for epoch in range(30):
     if HR > best:
         best = HR
         bad_epochs = 0
-        torch.save(model.state_dict(), "sasrec_dropout.pt")
+        torch.save(model.state_dict(), "sasrec_attention_residual.pt")
     else:
         bad_epochs += 1
         if bad_epochs >= 3:
@@ -57,3 +57,4 @@ print("Predicted:", model(inputs).argmax(dim=1))
 print("Actual:   ", targets)
 accuracy = (model(inputs).argmax(dim=1) == targets).float().mean()
 print("Accuracy:", accuracy.item())
+print("Best HR:", best)

@@ -29,7 +29,7 @@ class SASRec(nn.Module):
         scores = scores.masked_fill(later, float("-inf"))
         
         attention = torch.softmax(scores / query.shape[1] ** 0.5, dim=-1)
-        output = attention @ value
+        output = attention @ value + result
 
         improved = self.linear1(output)
         improved = self.relu(improved)
