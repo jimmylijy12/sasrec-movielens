@@ -9,10 +9,17 @@ class SASRec(nn.Module):
         self.make_query = nn.Linear(size, size)
         self.make_key = nn.Linear(size, size)
         self.make_value = nn.Linear(size, size)
+        nn.init.normal_(self.film_table.weight, std=0.02)
+        nn.init.normal_(self.position_table.weight, std=0.02)
+        self.linear1 = nn.Linear(size, size)
+        self.relu = nn.ReLU()
+        self.linear2 = nn.Linear(size, size)
+        self.dropout = nn.Dropout(0.2)
     
     def forward(self, films):
         positions = torch.arange(len(films))
         result = self.film_table(films) + self.position_table(positions)
+        result = self.dropout(result)
         query = self.make_query(result)
         key = self.make_key(result)
         value = self.make_value(result)
@@ -23,6 +30,13 @@ class SASRec(nn.Module):
         
         attention = torch.softmax(scores / query.shape[1] ** 0.5, dim=-1)
         output = attention @ value
+
+        improved = self.linear1(output)
+        improved = self.relu(improved)
+        improved = self.linear2(improved)
+        improved = self.dropout(improved)
+        
+        output = output + improved
         return output @ self.film_table.weight.T
     
     
