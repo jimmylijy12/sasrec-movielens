@@ -43,10 +43,11 @@ for epoch in range(30):
             total = 0
     model.eval()
     HR, NDCG = evaluate(model, train, val, film_numbers)
+    print("Gate:", model.gate.item())
     if HR > best:
         best = HR
         bad_epochs = 0
-        torch.save(model.state_dict(), "sasrec_attention_residual.pt")
+        torch.save(model.state_dict(), "sasrec_gate.pt")
     else:
         bad_epochs += 1
         if bad_epochs >= 3:

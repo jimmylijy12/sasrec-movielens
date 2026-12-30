@@ -15,6 +15,7 @@ class SASRec(nn.Module):
         self.relu = nn.ReLU()
         self.linear2 = nn.Linear(size, size)
         self.dropout = nn.Dropout(0.2)
+        self.gate = nn.Parameter(torch.zeros(1))
     
     def forward(self, films):
         positions = torch.arange(len(films))
@@ -29,7 +30,7 @@ class SASRec(nn.Module):
         scores = scores.masked_fill(later, float("-inf"))
         
         attention = torch.softmax(scores / query.shape[1] ** 0.5, dim=-1)
-        output = attention @ value + result
+        output = attention @ value + self.gate * result
 
         improved = self.linear1(output)
         improved = self.relu(improved)
